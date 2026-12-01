@@ -6,13 +6,14 @@ import (
 	"fmt"
 	"bytes"
 	"image"
+	"syscall/js"	
+	"encoding/json/v2"
+	"encoding/base64"
+
 	_ "image/jpeg"
 	_ "image/png"
 	_ "image/gif"
 	_ "golang.org/x/image/webp"
-	"syscall/js"	
-	"encoding/json"
-	"encoding/base64"
 	
 	"github.com/aaronland/go-colours/grid"
 	"github.com/aaronland/go-colours/palette"

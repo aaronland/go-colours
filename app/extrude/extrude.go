@@ -4,7 +4,7 @@ package extrude
 
 import (
 	"context"
-	"encoding/json"
+	"encoding/json/v2"
 	"flag"
 	"fmt"
 	"log/slog"
@@ -53,8 +53,7 @@ func RunWithOptions(ctx context.Context, opts *RunOptions) error {
 		defer os.RemoveAll(extrude_rsp.Root)
 	}
 
-	enc := json.NewEncoder(opts.Writer)
-	err = enc.Encode(extrude_rsp.Images)
+	err = json.MarshalWrite(opts.Writer, extrude_rsp.Images)
 
 	if err != nil {
 		return fmt.Errorf("Failed to encode images, %w", err)

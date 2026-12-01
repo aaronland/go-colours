@@ -4,15 +4,15 @@ import (
 	"context"
 	"fmt"
 	"image"
-	_ "image/gif"
-	_ "image/jpeg"
 	"image/png"
 	"io"
-	// "log/slog"
 	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
+
+	_ "image/gif"
+	_ "image/jpeg"
 
 	"github.com/aaronland/go-colours"
 	"github.com/aaronland/go-colours/extruder"
