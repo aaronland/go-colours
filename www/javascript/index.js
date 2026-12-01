@@ -10,7 +10,7 @@ window.addEventListener("load", function load(event){
     const video = document.getElementById("video");
     const colours = document.getElementById("colours");    
     
-    sfomuseum.golang.wasm.fetch("wasm/extrude.wasm").then((rsp) => {
+    sfomuseum.tinygo.wasm.fetch("wasm/extrude.wasm").then((rsp) => {
 
 	var show_colours = function(rsp){
 	    const data = JSON.parse(rsp);
