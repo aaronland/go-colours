@@ -30,6 +30,12 @@ func NewEuclidianGrid(ctx context.Context, uri string) (Grid, error) {
 }
 
 func (eu *EuclidianGrid) Closest(ctx context.Context, target colours.Colour, plt palette.Palette) (colours.Colour, error) {
+	match, _, err := eu.ClosestWithDistance(ctx, target, plt)
+	return match, err
+}
+
+// ClosestWithDistance returns the closest match and its Euclidean distance in 8-bit RGB space.
+func (eu *EuclidianGrid) ClosestWithDistance(ctx context.Context, target colours.Colour, plt palette.Palette) (colours.Colour, float64, error) {
 
 	// http://stackoverflow.com/questions/9694165/convert-rgb-color-to-english-color-name-like-green
 	// https://github.com/ubernostrum/webcolors/blob/master/webcolors.py#L473-L485
@@ -37,7 +43,7 @@ func (eu *EuclidianGrid) Closest(ctx context.Context, target colours.Colour, plt
 	cl, err := colorful.Hex(target.Hex())
 
 	if err != nil {
-		return nil, fmt.Errorf("Failed to derive hex, %w", err)
+		return nil, 0, fmt.Errorf("Failed to derive hex, %w", err)
 	}
 
 	r1, g1, b1 := cl.RGB255()
@@ -50,7 +56,7 @@ func (eu *EuclidianGrid) Closest(ctx context.Context, target colours.Colour, plt
 		cl, err := colorful.Hex(candidate.Hex())
 
 		if err != nil {
-			return nil, err
+			return nil, 0, err
 		}
 
 		r2, g2, b2 := cl.RGB255()
@@ -68,7 +74,7 @@ func (eu *EuclidianGrid) Closest(ctx context.Context, target colours.Colour, plt
 	sort.Ints(keys)
 
 	if len(keys) == 0 {
-		return nil, fmt.Errorf("Nothing found")
+		return nil, 0, fmt.Errorf("Nothing found")
 	}
 
 	match := lookup[keys[0]]
@@ -82,5 +88,10 @@ func (eu *EuclidianGrid) Closest(ctx context.Context, target colours.Colour, plt
 	u.Scheme = "common"
 	u.RawQuery = q.Encode()
 
-	return colours.NewColour(ctx, u.String())
+	closest, err := colours.NewColour(ctx, u.String())
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return closest, math.Sqrt(float64(keys[0])), nil
 }

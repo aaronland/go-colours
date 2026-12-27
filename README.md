@@ -43,10 +43,9 @@ func main() {
 
 		for _, c := range colours {
 
-			closest, _ := gr.Closest(ctx, c, p)
-
-			for _, cl := range closest {
-				log.Println(c, cl)
+			closest, distance, _ := grid.ClosestWithDistance(ctx, gr, c, p)
+			if distance != nil {
+				log.Println(c, closest, *distance)
 			}
 		}
 
@@ -69,6 +68,8 @@ go build -mod vendor -ldflags="-s -w" -o bin/review cmd/review/main.go
 ### extrude
 
 Command line tool to extrude (derive) dominant colours from one or more images as well as closest matches colours using zero or more "snap-to-grid" colour palettes as JSON-encoded data written to STDOUT.
+
+Each entry in `closest` includes the Euclidean `distance` from the source colour to its palette match in 8-bit RGB space. To rank colours that snap to the same match, sort by increasing distance. An exact match has a distance of `0`.
 
 ```
 $> ./bin/extrude -h
@@ -114,7 +115,8 @@ $> ./bin/extrude  https://static.sfomuseum.org/media/176/270/453/3/1762704533_jn
                   "name": "Cadet Blue",
                   "hex": "#b0b7c6",
                   "reference": "crayola"
-                }
+                },
+                "distance": 37.603191353926334
               },
               {
                 "palette": "css3",
@@ -122,7 +124,8 @@ $> ./bin/extrude  https://static.sfomuseum.org/media/176/270/453/3/1762704533_jn
                   "name": "darkgray",
                   "hex": "#a9a9a9",
                   "reference": "css3"
-                }
+                },
+                "distance": 22.847319317591726
               },
               {
                 "palette": "css4",
@@ -130,7 +133,8 @@ $> ./bin/extrude  https://static.sfomuseum.org/media/176/270/453/3/1762704533_jn
                   "name": "darkgrey",
                   "hex": "#a9a9a9",
                   "reference": "css4"
-                }
+                },
+                "distance": 22.847319317591726
               }
             ]
           },
@@ -206,9 +210,11 @@ type Extruder interface {
 
 ```
 type Grid interface {
-	Closest(Colour, Palette) (Colour, error)
+	Closest(context.Context, colours.Colour, palette.Palette) (colours.Colour, error)
 }
 ```
+
+Grids can optionally implement `grid.DistanceGrid`. For grids that only implement `Closest`, `grid.ClosestWithDistance` returns the match with a nil distance and `extrude` omits the `distance` field.
 
 ### Palette
 
