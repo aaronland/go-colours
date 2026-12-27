@@ -21,8 +21,9 @@ import (
 )
 
 type Closest struct {
-	Palette string
-	Colour  colours.Colour
+	Palette  string
+	Colour   colours.Colour
+	Distance *float64
 }
 
 type Swatch struct {
@@ -127,15 +128,16 @@ func Extract(ctx context.Context, opts *ExtractOptions) ([]*Image, error) {
 
 				for _, p := range palettes {
 
-					c2, err := gr.Closest(ctx, c, p)
+					c2, distance, err := grid.ClosestWithDistance(ctx, gr, c, p)
 
 					if err != nil {
 						return nil, fmt.Errorf("Failed to derive closest, %w", err)
 					}
 
 					cl := &Closest{
-						Palette: p.Reference(),
-						Colour:  c2,
+						Palette:  p.Reference(),
+						Colour:   c2,
+						Distance: distance,
 					}
 
 					closest = append(closest, cl)

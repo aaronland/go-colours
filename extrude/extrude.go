@@ -21,8 +21,9 @@ import (
 )
 
 type Closest struct {
-	Palette string         `json:"palette"`
-	Colour  colours.Colour `json:"colour"`
+	Palette  string         `json:"palette"`
+	Colour   colours.Colour `json:"colour"`
+	Distance *float64       `json:"distance,omitempty"`
 }
 
 type Swatch struct {

@@ -36,15 +36,16 @@ func DeriveExtrusions(ctx context.Context, opts *DeriveExtrusionsOptions, im ima
 
 			for _, p := range opts.Palettes {
 
-				c2, err := opts.Grid.Closest(ctx, c, p)
+				c2, distance, err := grid.ClosestWithDistance(ctx, opts.Grid, c, p)
 
 				if err != nil {
 					return nil, fmt.Errorf("Failed to derive closest, %w", err)
 				}
 
 				cl := &Closest{
-					Palette: p.Reference(),
-					Colour:  c2,
+					Palette:  p.Reference(),
+					Colour:   c2,
+					Distance: distance,
 				}
 
 				closest = append(closest, cl)

@@ -12,6 +12,26 @@ type Grid interface {
 	Closest(context.Context, colours.Colour, palette.Palette) (colours.Colour, error)
 }
 
+// DistanceGrid is a Grid that can also report the distance to its closest match.
+type DistanceGrid interface {
+	Grid
+	ClosestWithDistance(context.Context, colours.Colour, palette.Palette) (colours.Colour, float64, error)
+}
+
+// ClosestWithDistance returns a nil distance for grids that only implement Closest.
+func ClosestWithDistance(ctx context.Context, gr Grid, target colours.Colour, plt palette.Palette) (colours.Colour, *float64, error) {
+	if dg, ok := gr.(DistanceGrid); ok {
+		match, distance, err := dg.ClosestWithDistance(ctx, target, plt)
+		if err != nil {
+			return nil, nil, err
+		}
+		return match, &distance, nil
+	}
+
+	match, err := gr.Closest(ctx, target, plt)
+	return match, nil, err
+}
+
 // registry maps URI schemes to Grid initialization functions.
 var registry = roster.NewRegistry[Grid]()
 
